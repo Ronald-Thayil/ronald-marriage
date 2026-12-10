@@ -65,4 +65,3 @@ Guest blessings arrive on WhatsApp (and in the Netlify dashboard under Forms →
 2. Copy an existing entry and add the new wish in the same format with the next `id`, e.g.
    `{ "id": 5, "name": "Guest Name", "message": "Their blessing", "date": "2026-11-02" }`
 3. Save and redeploy. The wish now appears for everyone (newest first).
-# ronald-marriage

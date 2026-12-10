@@ -21,6 +21,7 @@ package-lock.json
 .wrangler/
 .netlify/
 .dev.vars
+.vercel
 
 # Editor directories and files
 .vscode/*
@@ -32,3 +33,4 @@ package-lock.json
 *.njsproj
 *.sln
 *.sw?
+.env*
