@@ -137,11 +137,8 @@ function BackgroundMusic() {
     if (!audio) return;
 
     audio.volume = 0.40;
-    void audio.play()
-      .then(() => setIsPlaying(true))
-      .catch(() => setIsPlaying(false));
 
-    const startOnInteraction = () => {
+    const startPlayback = () => {
       if (audio.paused) {
         void audio.play()
           .then(() => setIsPlaying(true))
@@ -149,12 +146,20 @@ function BackgroundMusic() {
       }
     };
 
-    window.addEventListener("pointerdown", startOnInteraction, { once: true });
-    window.addEventListener("keydown", startOnInteraction, { once: true });
+    // Browsers allow this when autoplay is permitted; otherwise playback begins
+    // on the user's first interaction.
+    startPlayback();
+
+    const startOnInteraction = () => startPlayback();
+
+    window.addEventListener("pointerdown", startOnInteraction);
+    window.addEventListener("keydown", startOnInteraction);
+    window.addEventListener("touchstart", startOnInteraction, { passive: true });
 
     return () => {
       window.removeEventListener("pointerdown", startOnInteraction);
       window.removeEventListener("keydown", startOnInteraction);
+      window.removeEventListener("touchstart", startOnInteraction);
       audio.pause();
     };
   }, []);
@@ -175,11 +180,11 @@ function BackgroundMusic() {
 
   return (
     <>
-      <audio ref={audioRef} src="/wedding-background-tune.mp3" loop preload="auto" />
+      <audio ref={audioRef} src="/wedding-background-tune.mp3" loop preload="auto" autoPlay />
       <button
         type="button"
         onClick={togglePlayback}
-        className="glass-panel fixed bottom-4 right-4 z-50 inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 font-sans text-sm font-semibold text-foreground shadow-soft backdrop-blur-md"
+        className="glass-panel fixed bottom-4 left-4 z-50 inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 font-sans text-sm font-semibold text-foreground shadow-soft backdrop-blur-md"
         aria-label={isPlaying ? "Mute background music" : "Play background music"}
         title={isPlaying ? "Mute background music" : "Play background music"}
       >
