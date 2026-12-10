@@ -79,12 +79,7 @@ export function Guestbook() {
           <p className="mt-4 font-serif text-lg italic text-muted-foreground">
             Add a few words of love for Ronald &amp; Silvia.
           </p>
-          <Link
-            to="/wishes"
-            className="mt-5 inline-flex min-h-11 items-center font-sans text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:underline"
-          >
-            Read the wishes &amp; blessings
-          </Link>
+         
         </div>
 
         <div
@@ -186,9 +181,7 @@ export function Guestbook() {
               >
                 <Send className="size-4" aria-hidden="true" /> Send blessing
               </button>
-              <p className="text-center font-sans text-xs text-muted-foreground">
-                Your blessing will appear for everyone after the couple approves it.
-              </p>
+            
             </form>
           )}
         </div>
