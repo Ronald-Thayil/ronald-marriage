@@ -7,7 +7,8 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { Volume2, VolumeX } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 
@@ -33,7 +34,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
 
@@ -127,6 +128,72 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function BackgroundMusic() {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.volume = 0.40;
+    void audio.play()
+      .then(() => setIsPlaying(true))
+      .catch(() => setIsPlaying(false));
+
+    const startOnInteraction = () => {
+      if (audio.paused) {
+        void audio.play()
+          .then(() => setIsPlaying(true))
+          .catch(() => setIsPlaying(false));
+      }
+    };
+
+    window.addEventListener("pointerdown", startOnInteraction, { once: true });
+    window.addEventListener("keydown", startOnInteraction, { once: true });
+
+    return () => {
+      window.removeEventListener("pointerdown", startOnInteraction);
+      window.removeEventListener("keydown", startOnInteraction);
+      audio.pause();
+    };
+  }, []);
+
+  const togglePlayback = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (isPlaying) {
+      audio.pause();
+      setIsPlaying(false);
+    } else {
+      void audio.play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
+    }
+  };
+
+  return (
+    <>
+      <audio ref={audioRef} src="/wedding-background-tune.mp3" loop preload="auto" />
+      <button
+        type="button"
+        onClick={togglePlayback}
+        className="glass-panel fixed bottom-4 right-4 z-50 inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 font-sans text-sm font-semibold text-foreground shadow-soft backdrop-blur-md"
+        aria-label={isPlaying ? "Mute background music" : "Play background music"}
+        title={isPlaying ? "Mute background music" : "Play background music"}
+      >
+        {isPlaying ? (
+          <Volume2 className="size-4 text-primary" aria-hidden="true" />
+        ) : (
+          <VolumeX className="size-4 text-muted-foreground" aria-hidden="true" />
+        )}
+        <span className="hidden sm:inline">{isPlaying ? "Mute" : "Play music"}</span>
+      </button>
+    </>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
@@ -135,6 +202,7 @@ function RootComponent() {
       <main>
         <Outlet />
       </main>
+      <BackgroundMusic />
     </QueryClientProvider>
   );
 }

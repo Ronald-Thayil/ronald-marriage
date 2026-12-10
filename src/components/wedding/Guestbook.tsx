@@ -108,9 +108,9 @@ export function Guestbook() {
                 href={waLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 flex min-h-11 items-center justify-center gap-2 font-sans text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                className="luxury-button mx-auto mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 font-sans text-sm font-semibold"
               >
-                <WhatsAppIcon className="size-4" /> Send to Ronald &amp; Silvia on WhatsApp
+                <WhatsAppIcon className="size-4 text-[#25D366]" /> Send to Ronald &amp; Silvia on WhatsApp
               </a>
               <button
                 type="button"

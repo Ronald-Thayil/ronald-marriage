@@ -36,7 +36,7 @@ export function ContactHelp() {
               className="outline-button inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 font-sans text-sm font-semibold"
               aria-label="Message family contact on WhatsApp"
             >
-              <WhatsAppIcon className="size-4" /> WhatsApp
+           <WhatsAppIcon className="size-4 text-[#25D366]" /> WhatsApp
             </a>
           </div>
         </div>
