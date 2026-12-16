@@ -57,4 +57,4 @@ npm i
 npm run dev
 ```
 
-Set `VITE_BLESSINGS_API_URL` in `.env.local` to the Google Apps Script endpoint before running or building the site. See `.env.example` for the configured endpoint. Guests' blessings are submitted to and loaded from the connected Google Sheet.
+Set `VITE_BLESSINGS_API_URL` in `.env.local` to the Google Apps Script endpoint before running or building the site. See `.env.example` for the configured endpoint. Guests' blessings are submitted to and loaded from the connected Google Sheet. updated
