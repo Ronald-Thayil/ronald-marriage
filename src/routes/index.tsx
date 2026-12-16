@@ -115,7 +115,7 @@ function Hero() {
             Ronald <span className="block py-3 text-[0.55em] italic text-primary">&</span> Silvia
           </h1>
           <p className="mx-auto mt-7 max-w-md font-serif text-lg italic leading-relaxed text-muted-foreground md:mx-0">
-            invite you to share in the joy as they begin their forever, blessed by grace and
+            invite you to share in the joy as we begin our forever, blessed by grace and
             surrounded by love.
           </p>
           <div className="mt-8 inline-flex items-center gap-4 border-y border-primary/25 py-4 font-sans text-sm uppercase tracking-[0.2em] text-foreground">
@@ -546,7 +546,7 @@ function OpeningScratchInvitation() {
           </div>
         </div>
         <p className="mt-4 font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-          Scratch 50% to enter
+          Scratch to enter
         </p>
         <button
           type="button"

@@ -57,11 +57,4 @@ npm i
 npm run dev
 ```
 
-## How to add approved wishes
-
-Guest blessings arrive on WhatsApp (and in the Netlify dashboard under Forms → "wishes" when hosted on Netlify).
-
-1. Open `public/wishes.json`.
-2. Copy an existing entry and add the new wish in the same format with the next `id`, e.g.
-   `{ "id": 5, "name": "Guest Name", "message": "Their blessing", "date": "2026-11-02" }`
-3. Save and redeploy. The wish now appears for everyone (newest first).
+Set `VITE_BLESSINGS_API_URL` in `.env.local` to the Google Apps Script endpoint before running or building the site. See `.env.example` for the configured endpoint. Guests' blessings are submitted to and loaded from the connected Google Sheet.

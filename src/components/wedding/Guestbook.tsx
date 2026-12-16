@@ -1,66 +1,46 @@
-import { FormEvent, useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Heart, MessageCircleHeart, Send } from "lucide-react";
-import { Link } from "@tanstack/react-router";
 import { WhatsAppIcon } from "./WhatsAppIcon";
-import { readMine, STORAGE_KEY, type Wish } from "./wishes-data";
+import { sendBlessing } from "./blessings-data";
 
-const RATE_KEY = "my-wishes-last";
+type SentBlessing = {
+  name: string;
+  message: string;
+};
 
 export function Guestbook() {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
-  const [honey, setHoney] = useState("");
+  const [sending, setSending] = useState(false);
   const [status, setStatus] = useState<{ type: "error" | "success"; text: string } | null>(null);
-  const [sent, setSent] = useState<Wish | null>(null);
+  const [sent, setSent] = useState<SentBlessing | null>(null);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (honey) return;
-    const n = name.trim();
-    const m = message.trim();
-    if (!n || !m) return setStatus({ type: "error", text: "Please add your name and a blessing." });
-    if (n.length > 40 || m.length > 200)
-      return setStatus({ type: "error", text: "Please keep it a little shorter." });
-    let last = 0;
-    try {
-      last = Number(localStorage.getItem(RATE_KEY) || 0);
-    } catch {
-      /* ignore */
+    if (sending) return;
+
+    const trimmedName = name.trim();
+    const trimmedMessage = message.trim();
+    if (!trimmedName || !trimmedMessage) {
+      setStatus({ type: "error", text: "Please add your name and a blessing." });
+      return;
     }
-    const wait = 30 - Math.floor((Date.now() - last) / 1000);
-    if (wait > 0)
-      return setStatus({
+
+    setSending(true);
+    setStatus(null);
+    try {
+      await sendBlessing(trimmedName, trimmedMessage);
+      setSent({ name: trimmedName, message: trimmedMessage });
+      setStatus({ type: "success", text: "Thank you for your blessing" });
+      setName("");
+      setMessage("");
+    } catch {
+      setStatus({
         type: "error",
-        text: `Please wait ${wait}s before sending another blessing.`,
+        text: "We couldn't send your blessing. Your message is still here—please try again.",
       });
-
-    const wish: Wish = {
-      id: `me-${Date.now()}`,
-      name: n,
-      message: m,
-      date: new Date().toISOString().slice(0, 10),
-    };
-    const nextMine = [...readMine().map(({ mine: _mine, ...w }) => w), wish];
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextMine));
-      localStorage.setItem(RATE_KEY, String(Date.now()));
-    } catch {
-      /* ignore */
-    }
-    setSent(wish);
-    setStatus({ type: "success", text: "Thank you for your blessing" });
-    setName("");
-    setMessage("");
-
-    // Netlify Forms backup — silently ignored when not hosted on Netlify.
-    try {
-      await fetch("/__forms.html", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ "form-name": "wishes", name: n, message: m }).toString(),
-      });
-    } catch {
-      /* ignore */
+    } finally {
+      setSending(false);
     }
   };
 
@@ -79,7 +59,6 @@ export function Guestbook() {
           <p className="mt-4 font-serif text-lg italic text-muted-foreground">
             Add a few words of love for Ronald &amp; Silvia.
           </p>
-         
         </div>
 
         <div
@@ -93,19 +72,14 @@ export function Guestbook() {
                 aria-hidden="true"
               />
               <p className="mt-4 font-display text-3xl text-foreground">{status.text}</p>
-              {/* <Link
-                to="/wishes"
-                className="luxury-button mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 font-sans text-sm font-semibold"
-              >
-                Read the wishes
-              </Link> */}
               <a
                 href={waLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="luxury-button mx-auto mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 font-sans text-sm font-semibold"
               >
-                <WhatsAppIcon className="size-4 text-[#25D366]" /> Send to Ronald &amp; Silvia on WhatsApp
+                <WhatsAppIcon className="size-4 text-[#25D366]" />
+                Send to Ronald &amp; Silvia on WhatsApp
               </a>
               <button
                 type="button"
@@ -119,27 +93,7 @@ export function Guestbook() {
               </button>
             </div>
           ) : (
-            <form
-              name="wishes"
-              data-netlify="true"
-              netlify-honeypot="bot-field"
-              onSubmit={submit}
-              className="space-y-4"
-              noValidate
-            >
-              <input type="hidden" name="form-name" value="wishes" />
-              <p className="hidden">
-                <label>
-                  Don't fill this out:{" "}
-                  <input
-                    name="bot-field"
-                    value={honey}
-                    onChange={(e) => setHoney(e.target.value)}
-                    tabIndex={-1}
-                    autoComplete="off"
-                  />
-                </label>
-              </p>
+            <form onSubmit={submit} className="space-y-4">
               <label className="block">
                 <span className="mb-2 block font-sans text-sm font-semibold text-foreground">
                   Your name
@@ -147,9 +101,9 @@ export function Guestbook() {
                 <input
                   name="name"
                   required
-                  maxLength={40}
+                  maxLength={60}
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(event) => setName(event.target.value)}
                   className="form-control text-base"
                   placeholder="e.g. Aunty Mary"
                 />
@@ -158,16 +112,16 @@ export function Guestbook() {
                 <span className="mb-2 flex justify-between font-sans text-sm font-semibold text-foreground">
                   Your blessing
                   <span className="font-normal text-muted-foreground" aria-live="polite">
-                    {message.length}/200
+                    {message.length}/500
                   </span>
                 </span>
                 <textarea
                   name="message"
                   required
-                  maxLength={200}
+                  maxLength={500}
                   rows={4}
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={(event) => setMessage(event.target.value)}
                   className="form-control resize-none text-base"
                   placeholder="May God bless your journey together…"
                 />
@@ -177,11 +131,12 @@ export function Guestbook() {
               </div>
               <button
                 type="submit"
-                className="luxury-button inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-6 py-3 font-sans text-sm font-semibold"
+                disabled={sending}
+                className="luxury-button inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-6 py-3 font-sans text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
               >
-                <Send className="size-4" aria-hidden="true" /> Send blessing
+                <Send className="size-4" aria-hidden="true" />
+                {sending ? "Sending…" : "Send blessing"}
               </button>
-            
             </form>
           )}
         </div>

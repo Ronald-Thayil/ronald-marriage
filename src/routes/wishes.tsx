@@ -1,7 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, MessageCircleHeart } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { formatDate, readMine, type Wish } from "@/components/wedding/wishes-data";
+import { useEffect, useState } from "react";
+import {
+  fetchBlessings,
+  formatBlessingDate,
+  type Blessing,
+} from "@/components/wedding/blessings-data";
 
 const PAGE_SIZE = 12;
 
@@ -13,32 +17,29 @@ export const Route = createFileRoute("/wishes")({
         name: "description",
         content: "Read the wishes and blessings shared for Ronald and Silvia.",
       },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: WishesPage,
 });
 
 function WishesPage() {
-  const [wishes, setWishes] = useState<Wish[] | null>(null);
-  const [mine, setMine] = useState<Wish[]>([]);
+  const [wishes, setWishes] = useState<Blessing[] | null>(null);
   const [error, setError] = useState(false);
   const [visible, setVisible] = useState(PAGE_SIZE);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    setMine(readMine());
-    fetch("/wishes.json")
-      .then((response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        return response.json();
-      })
-      .then((data: unknown) => setWishes(Array.isArray(data) ? data : []))
-      .catch(() => setError(true));
-  }, []);
-
-  const all = useMemo(() => {
-    const approved = [...(wishes ?? [])].sort((a, b) => b.date.localeCompare(a.date));
-    return [...[...mine].reverse(), ...approved];
-  }, [wishes, mine]);
+    const controller = new AbortController();
+    setWishes(null);
+    setError(false);
+    fetchBlessings(controller.signal)
+      .then(setWishes)
+      .catch(() => {
+        if (!controller.signal.aborted) setError(true);
+      });
+    return () => controller.abort();
+  }, [reloadKey]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -85,20 +86,29 @@ function WishesPage() {
                 />
               ))}
             </div>
-          ) : error && mine.length === 0 ? (
+          ) : error ? (
+            <div className="rounded-lg bg-card p-8 text-center">
+              <p className="font-serif text-lg italic text-muted-foreground">
+                We couldn&apos;t load the blessings right now. Please try again a little later.
+              </p>
+              <button
+                type="button"
+                onClick={() => setReloadKey((key) => key + 1)}
+                className="outline-button mt-5 min-h-11 rounded-full px-6 py-2.5 font-sans text-sm font-semibold"
+              >
+                Try again
+              </button>
+            </div>
+          ) : wishes?.length === 0 ? (
             <p className="rounded-lg bg-card p-8 text-center font-serif text-lg italic text-muted-foreground">
-              We couldn't load the blessings right now. Please try again a little later.
-            </p>
-          ) : all.length === 0 ? (
-            <p className="rounded-lg bg-card p-8 text-center font-serif text-lg italic text-muted-foreground">
-              There are no blessings to read just yet. Leave the first one for the couple.
+              There are no blessings to read just yet.
             </p>
           ) : (
             <>
               <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3">
-                {all.slice(0, visible).map((wish, index) => (
+                {wishes?.slice(0, visible).map((wish, index) => (
                   <li
-                    key={wish.id}
+                    key={`${wish.date}-${wish.name}-${index}`}
                     className={`mb-4 break-inside-avoid rounded-lg border border-border p-5 shadow-soft ${
                       index % 3 === 0 ? "bg-card" : index % 3 === 1 ? "bg-secondary/70" : "bg-muted"
                     }`}
@@ -111,40 +121,25 @@ function WishesPage() {
                         — {wish.name}
                       </p>
                       <p className="font-sans text-xs text-muted-foreground">
-                        {formatDate(wish.date)}
+                        {formatBlessingDate(wish.date)}
                       </p>
                     </div>
-                    {wish.mine && (
-                      <span className="mt-2 inline-block rounded-full bg-primary/10 px-2.5 py-0.5 font-sans text-xs font-semibold text-primary">
-                        Sent by you
-                      </span>
-                    )}
                   </li>
                 ))}
               </ul>
-              {visible < all.length && (
+              {visible < (wishes?.length ?? 0) && (
                 <div className="mt-8 text-center">
                   <button
                     type="button"
                     onClick={() => setVisible((count) => count + PAGE_SIZE)}
                     className="outline-button min-h-11 rounded-full px-6 py-2.5 font-sans text-sm font-semibold"
                   >
-                    Load more wishes
+                    Show more
                   </button>
                 </div>
               )}
             </>
           )}
-
-          <div className="mt-14 text-center">
-            <Link
-              to="/"
-              hash="guestbook"
-              className="luxury-button inline-flex min-h-11 items-center justify-center rounded-full px-6 py-3 font-sans text-sm font-semibold"
-            >
-              Leave a blessing
-            </Link>
-          </div>
         </div>
       </main>
     </div>
